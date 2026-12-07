@@ -26,26 +26,48 @@
     greeting.textContent = words;
   }
 
-  // Linha embaixo do cabeçalho depois que a página rola.
+  // Cabeçalho vira pílula flutuante quando o topo da página sai da tela.
   var header = document.querySelector(".site-header");
-  function onScroll() { if (header) header.classList.toggle("is-scrolled", window.scrollY > 8); }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+  var sentinel = document.querySelector(".header-sentinel");
+  if (header && sentinel && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      header.classList.toggle("is-floating", !entries[0].isIntersecting);
+    }).observe(sentinel);
+  }
 
-  // Faixa de ferramentas: duplica a lista para o giro não ter emenda.
-  var track = document.querySelector(".tools-track");
-  if (track) {
-    Array.prototype.slice.call(track.children).forEach(function (li) {
-      var copy = li.cloneNode(true);
-      copy.setAttribute("aria-hidden", "true");
-      track.appendChild(copy);
-    });
+  // Faixa de ferramentas: anda devagar e sem emenda; para quando sai da tela.
+  var marquee = document.querySelector("[data-marquee]");
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (marquee && !reduce) {
+    var track = marquee.querySelector(".tools-track");
+    var originals = Array.prototype.slice.call(track.children);
+    marquee.classList.add("is-animated");
+    var loopWidth = track.scrollWidth;
+    var widest = Math.max(marquee.clientWidth, screen.width, screen.height);
+    var copies = Math.ceil(widest / loopWidth) + 1;
+    var frag = document.createDocumentFragment();
+    for (var c = 0; c < copies; c++) {
+      originals.forEach(function (item) {
+        var copy = item.cloneNode(true);
+        copy.setAttribute("aria-hidden", "true");
+        frag.appendChild(copy);
+      });
+    }
+    track.appendChild(frag);
+    track.style.setProperty("--loop-width", loopWidth + "px");
+    track.style.setProperty("--loop-duration", loopWidth / 30 + "s");
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        marquee.classList.toggle("is-offscreen", !entries[0].isIntersecting);
+      }).observe(marquee);
+    }
   }
 
   if ("IntersectionObserver" in window) {
     // Marca no menu a seção que está na tela.
     var links = {};
     document.querySelectorAll(".nav-link").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+    if (links.inicio) links.inicio.classList.add("is-active");
     var navObs = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (en.isIntersecting && links[en.target.id]) {
