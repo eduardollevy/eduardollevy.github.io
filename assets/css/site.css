@@ -11,11 +11,11 @@
   --card: #ffffff;
   --text: #101218;
   --muted: #4d5160;
-  --accent: #2b4fe0;
-  --accent-text: #2443c4;
-  --accent-soft: rgb(43 79 224 / 10%);
+  --accent: #d7262f;
+  --accent-text: #b81d25;
+  --accent-soft: rgb(215 38 47 / 9%);
   --line: rgb(16 18 24 / 11%);
-  --photo-bg: linear-gradient(160deg, #e3e7f5 0%, #c9d1ee 100%);
+  --photo-bg: linear-gradient(160deg, #ece9e4 0%, #dcd6cf 100%);
   --shadow: 0 1px 2px rgb(16 18 24 / 6%), 0 12px 32px -16px rgb(16 18 24 / 22%);
 
   --font: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -34,11 +34,11 @@
   --card: #171a22;
   --text: #f4f2ec;
   --muted: #b3b5c0;
-  --accent: #6f8bff;
-  --accent-text: #92a6ff;
-  --accent-soft: rgb(111 139 255 / 14%);
+  --accent: #ff5c5c;
+  --accent-text: #ff7a7a;
+  --accent-soft: rgb(255 92 92 / 14%);
   --line: rgb(244 242 236 / 12%);
-  --photo-bg: linear-gradient(160deg, #1c2133 0%, #11141f 100%);
+  --photo-bg: linear-gradient(160deg, #1f1c1d 0%, #121113 100%);
   --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 16px 40px -18px rgb(0 0 0 / 70%);
   color-scheme: dark;
 }
@@ -116,7 +116,7 @@ a.lang-option:hover { background: var(--accent-soft); color: var(--text); }
 :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
 :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 .header-cta { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border: 1.5px solid var(--text); border-radius: var(--r-sm); color: var(--text); text-decoration: none; font-size: 14px; font-weight: 600; white-space: nowrap; transition: background-color .25s, border-color .25s, color .25s, transform .25s, box-shadow .25s; }
-.header-cta:hover { background: var(--accent); border-color: var(--accent); color: #fff; transform: translateY(-2px); box-shadow: 0 6px 16px rgb(43 79 224 / 30%); }
+.header-cta:hover { background: var(--accent); border-color: var(--accent); color: #fff; transform: translateY(-2px); box-shadow: 0 6px 16px rgb(215 38 47 / 30%); }
 
 @media (max-width: 960px) { .header-cta { display: none; } }
 @media (max-width: 760px) {
@@ -319,7 +319,7 @@ a.lang-option:hover { background: var(--accent-soft); color: var(--text); }
 .contact-email-address { display: block; font-weight: 700; font-size: 18px; overflow-wrap: anywhere; }
 .social { display: flex; gap: 10px; margin-top: 14px; }
 .social a { position: relative; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 16px; border: 1.5px solid var(--line); background: var(--card); font-size: 24px; transition: transform .25s ease, background-color .25s, border-color .25s, color .25s, box-shadow .25s; }
-.social a:hover, .social a:focus-visible { transform: translateY(-4px); border-color: var(--accent); background: var(--accent); color: #fff; box-shadow: 0 10px 22px rgb(43 79 224 / 35%); }
+.social a:hover, .social a:focus-visible { transform: translateY(-4px); border-color: var(--accent); background: var(--accent); color: #fff; box-shadow: 0 10px 22px rgb(215 38 47 / 35%); }
 .social a::after { content: attr(data-tooltip); position: absolute; top: calc(100% + 10px); left: 50%; padding: 4px 10px; border-radius: 8px; background: var(--text); color: var(--bg); font-size: 12px; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-50%, -4px); transition: opacity .2s, transform .2s; }
 .social a:hover::after, .social a:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
 .form { padding: 28px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--card); display: grid; gap: 14px; }
