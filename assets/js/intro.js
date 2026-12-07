@@ -8,11 +8,11 @@
   try { seen = sessionStorage.getItem(KEY) === "1"; } catch (e) {}
   if (seen || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
 
+  var screen = document.createElement("div");
   root.classList.add("intro");
   // Se algo falhar no meio, a página nunca fica escondida.
-  var safety = setTimeout(function () { root.classList.remove("intro"); }, 4000);
+  var safety = setTimeout(function () { root.classList.remove("intro"); if (screen.parentNode) screen.remove(); }, 4000);
 
-  var screen = document.createElement("div");
   screen.className = "intro-screen";
   screen.setAttribute("aria-hidden", "true");
   var word = document.createElement("p");
