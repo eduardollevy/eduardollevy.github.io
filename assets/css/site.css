@@ -208,6 +208,36 @@ ul {
   transform: translateY(10px);
 }
 
+@media (max-width: 760px), (hover: none) {
+  .site-header.is-floating {
+    background: var(--bg);
+  }
+  .site-header.is-floating .header-bar {
+    transform: none;
+    position: relative;
+    top: 10px;
+  }
+  .site-header:not(.is-floating) .header-bar {
+    transition-property: max-width, height, padding, transform, box-shadow;
+  }
+  .site-header::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 28px;
+    background: linear-gradient(to bottom, var(--bg), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .site-header.is-floating::after {
+    opacity: 1;
+  }
+}
+
 .logo {
   justify-self: start;
   border-radius: 50%;
@@ -422,9 +452,6 @@ a.lang-option:hover {
   }
   .site-header.is-floating .header-bar {
     padding: 0 6px;
-    transform: none;
-    position: relative;
-    top: 10px;
   }
   .theme-toggle {
     width: 36px;

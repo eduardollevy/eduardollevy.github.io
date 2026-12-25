@@ -58,6 +58,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var toggle = document.querySelector("[data-theme-toggle]");
     function setTheme(theme) {
       root.setAttribute("data-theme", theme);
+      document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#0c0d11" : "#f4f2ec";
       if (toggle) toggle.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
       try {
         localStorage.setItem("theme", theme);
