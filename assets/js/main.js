@@ -123,28 +123,129 @@ document.addEventListener("DOMContentLoaded", function () {
         }).observe(marquee);
       }
     }
-    if ("IntersectionObserver" in window) {
-      var links = {};
-      document.querySelectorAll(".nav-link").forEach(function (a) {
-        links[a.getAttribute("href").slice(1)] = a;
-      });
-      if (links.inicio) links.inicio.classList.add("is-active");
-      var navObs = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (en) {
-            if (en.isIntersecting && links[en.target.id]) {
-              Object.keys(links).forEach(function (k) {
-                links[k].classList.remove("is-active");
-              });
-              links[en.target.id].classList.add("is-active");
-            }
-          });
+    var nav = document.querySelector(".site-nav");
+    if (nav) {
+      var links = Array.prototype.slice.call(nav.querySelectorAll(".nav-link"));
+      var pill = document.createElement("span");
+      var active = links[0];
+      var drag = null;
+      var target = null;
+      var idle = 0;
+      var suppress = 0;
+      pill.className = "nav-ind";
+      nav.insertBefore(pill, nav.firstChild);
+      var section = function (link) {
+        return document.getElementById(link.getAttribute("href").slice(1));
+      };
+      var place = function () {
+        pill.style.left = active.offsetLeft + "px";
+        pill.style.width = active.offsetWidth + "px";
+      };
+      var placeNow = function () {
+        pill.style.transition = "none";
+        place();
+        pill.getBoundingClientRect();
+        pill.style.transition = "";
+      };
+      var mark = function (link) {
+        active.classList.remove("is-active");
+        active = link;
+        active.classList.add("is-active");
+        if (!nav.classList.contains("dragging")) place();
+      };
+      var atEnd = function () {
+        return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      };
+      var spy = function () {
+        var current = links[0];
+        links.forEach(function (link) {
+          if (section(link).getBoundingClientRect().top <= window.innerHeight * 0.45) current = link;
+        });
+        if (atEnd() && window.scrollY > 0) current = links[links.length - 1];
+        if (current !== active) mark(current);
+      };
+      var settle = function () {
+        clearTimeout(idle);
+        idle = setTimeout(function () {
+          var gap = Math.abs(section(target).getBoundingClientRect().top - parseFloat(getComputedStyle(root).scrollPaddingTop));
+          target = null;
+          if (gap > 4 && !atEnd()) spy();
+        }, 180);
+      };
+      active.classList.add("is-active");
+      placeNow();
+      spy();
+      window.addEventListener("resize", placeNow);
+      window.addEventListener(
+        "scroll",
+        function () {
+          if (target) settle();
+          else spy();
         },
-        { rootMargin: "-45% 0px -50% 0px" }
+        { passive: true }
       );
-      document.querySelectorAll("main section[id]").forEach(function (s) {
-        navObs.observe(s);
+      nav.addEventListener("dragstart", function (ev) {
+        ev.preventDefault();
       });
+      nav.addEventListener("click", function (ev) {
+        var link = ev.target.closest(".nav-link");
+        if (ev.isTrusted && performance.now() < suppress) {
+          ev.preventDefault();
+          return;
+        }
+        if (!link) return;
+        target = link;
+        mark(link);
+        settle();
+      });
+      nav.addEventListener("pointerdown", function (ev) {
+        drag = null;
+        if (ev.button > 0 || getComputedStyle(pill).display === "none") return;
+        drag = { id: ev.pointerId, start: ev.clientX, x: ev.clientX, time: performance.now(), speed: 0, on: false, box: nav.getBoundingClientRect(), hot: null };
+      });
+      nav.addEventListener("pointermove", function (ev) {
+        if (!drag || ev.pointerId !== drag.id) return;
+        var now = performance.now();
+        drag.speed = drag.speed * 0.6 + ((ev.clientX - drag.x) / Math.max(1, now - drag.time)) * 0.4;
+        drag.x = ev.clientX;
+        drag.time = now;
+        if (!drag.on) {
+          if (Math.abs(ev.clientX - drag.start) < 6) return;
+          drag.on = true;
+          try {
+            nav.setPointerCapture(ev.pointerId);
+          } catch (e) {}
+          nav.classList.add("dragging");
+        }
+        var width = active.offsetWidth;
+        var left = Math.min(links[links.length - 1].offsetLeft, Math.max(links[0].offsetLeft, ev.clientX - drag.box.left - width / 2));
+        pill.style.left = left + "px";
+        pill.style.width = width + "px";
+        pill.style.transform = "scale(" + (1.12 + Math.min(0.22, Math.abs(drag.speed) * 0.12)) + ",1.14)";
+        var near = links.reduce(function (a, b) {
+          return Math.abs(b.offsetLeft - left) < Math.abs(a.offsetLeft - left) ? b : a;
+        });
+        if (near === drag.hot) return;
+        if (drag.hot) drag.hot.classList.remove("is-hot");
+        near.classList.add("is-hot");
+        drag.hot = near;
+        if (navigator.vibrate) navigator.vibrate(6);
+      });
+      var drop = function () {
+        var done = drag;
+        drag = null;
+        if (!done || !done.on) return;
+        nav.classList.remove("dragging");
+        pill.style.transform = "";
+        done.hot.classList.remove("is-hot");
+        suppress = performance.now() + 400;
+        if (done.hot === active) place();
+        else done.hot.click();
+      };
+      nav.addEventListener("pointerup", drop);
+      nav.addEventListener("pointercancel", drop);
+    }
+    if ("IntersectionObserver" in window) {
       var revObs = new IntersectionObserver(
         function (entries) {
           entries.forEach(function (en) {
